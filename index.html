@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#03130b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RWD BA001">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icon-192.svg">
+  <link rel="stylesheet" href="./style.css">
+  <title>Rolling Wrench Diesel BA001</title>
+</head>
+<body>
+  <div class="bg-shield">RWD</div>
+  <header class="topbar">
+    <button id="menuBtn" class="icon">☰</button>
+    <div class="brand"><b>ROLLING WRENCH DIESEL</b><span>BA001 Command Center</span></div>
+    <div class="live"><span id="liveClock">--:--</span><small id="syncState">LOCAL READY</small></div>
+  </header>
+
+  <nav id="drawer" class="drawer">
+    <button data-screen="dashboard">Command Center</button><button data-screen="clock">Time Clock</button><button data-screen="schedule">Schedule</button>
+    <button data-screen="customers">Customers</button><button data-screen="truck">Truck / VIN</button><button data-screen="ocr">Camera / OCR</button>
+    <button data-screen="parts">Parts Lookup</button><button data-screen="quote">Quotes</button><button data-screen="invoice">Invoices</button>
+    <button data-screen="workorder">Work Orders</button><button data-screen="reports">Reports</button><button data-screen="settings">Settings</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="screen active">
+      <div class="hero-row">
+        <button class="hero" data-screen="clock"><span>Time Clock</span><b id="dashTime">00:00:00</b><em id="dashMoney">$0.00</em></button>
+        <button class="hero" data-screen="schedule"><span>Schedule</span><b id="nextJob">No jobs</b><em>Open calendar</em></button>
+      </div>
+      <div class="active-card"><b>Active Job</b><span id="activeJobLine">No customer / no truck selected</span></div>
+      <div id="moduleGrid" class="grid"></div>
+    </section>
+
+    <section id="clock" class="screen"><h2>Time Clock</h2><div id="jobTimers" class="cards"></div></section>
+    <section id="schedule" class="screen"><h2>Schedule</h2><div class="form"><input id="schedTitle" placeholder="Job / customer"><input id="schedWhen" type="datetime-local"><textarea id="schedNotes" placeholder="Notes"></textarea><button data-action="addSchedule">Save Schedule</button></div><div id="scheduleList" class="list"></div></section>
+    <section id="customers" class="screen"><h2>Customers</h2><div class="form"><input id="custName" placeholder="Customer name"><input id="custPhone" placeholder="Phone"><input id="custEmail" placeholder="Email"><textarea id="custNotes" placeholder="Notes"></textarea><button data-action="saveCustomer">Save Customer</button></div><div id="customerList" class="list"></div></section>
+    <section id="truck" class="screen"><h2>Truck / VIN</h2><div class="form"><input id="vin" placeholder="VIN or last 8"><input id="unit" placeholder="Truck / unit #"><input id="year" placeholder="Year"><input id="make" placeholder="Make"><input id="model" placeholder="Model"><input id="engine" placeholder="Engine"><input id="miles" placeholder="Miles"><button data-action="saveTruck">Save Active Truck</button><button data-action="decodeVin">Decode VIN</button></div><pre id="vinOut" class="output">VIN decoder adapter ready.</pre></section>
+    <section id="ocr" class="screen"><h2>Camera / OCR</h2><div class="form"><input id="photoInput" type="file" accept="image/*,.pdf" capture="environment"><textarea id="ocrText" placeholder="OCR text will appear here. You can paste receipt/invoice/part label text too."></textarea><button data-action="runOcr">Read / Parse</button><button data-action="ocrToQuote">Send Parsed Items To Quote</button></div><div id="ocrResult" class="output">OCR adapter ready. Works with backend endpoint when configured.</div></section>
+    <section id="parts" class="screen"><h2>Parts Lookup</h2><div class="form"><input id="partsQuery" placeholder="Part #, symptom, OEM number, or description"><button data-action="lookupParts">Lookup / Cross Ref</button><button data-action="partToQuote">Add Selected To Quote</button></div><div id="partsOut" class="output">Parts adapter ready. Local seed XLSX files are included in /data.</div></section>
+    <section id="quote" class="screen"><h2>Quote Builder</h2><div class="form"><input id="quoteCustomer" placeholder="Customer"><textarea id="quoteWork" placeholder="Work requested / complaint"></textarea><textarea id="quoteParts" placeholder="Parts lines: description | qty | price"></textarea><input id="quoteHours" type="number" step=".1" placeholder="Labor hours"><button data-action="buildQuote">Build Quote</button><button data-action="quoteToInvoice">Send To Invoice</button></div><div id="quoteOut" class="paper"></div></section>
+    <section id="invoice" class="screen"><h2>Invoice</h2><div class="form"><input id="invCustomer" placeholder="Customer"><textarea id="invWork" placeholder="Work completed"></textarea><textarea id="invParts" placeholder="Parts lines: description | qty | price"></textarea><input id="invHours" type="number" step=".1" placeholder="Labor hours"><canvas id="sigPad" width="340" height="120"></canvas><button data-action="clearSig">Clear Signature</button><button data-action="buildInvoice">Build Invoice</button><button data-action="printInvoice">Print / Save PDF</button></div><div id="invoiceOut" class="paper"></div></section>
+    <section id="workorder" class="screen"><h2>Work Order</h2><div class="form"><input id="woCustomer" placeholder="Customer"><input id="woTruck" placeholder="Truck"><textarea id="woComplaint" placeholder="Complaint"></textarea><textarea id="woCause" placeholder="Cause"></textarea><textarea id="woCorrection" placeholder="Correction"></textarea><button data-action="saveWorkOrder">Save Work Order</button></div><div id="woList" class="list"></div></section>
+    <section id="reports" class="screen"><h2>Reports</h2><div id="reportOut" class="cards"></div></section>
+    <section id="settings" class="screen"><h2>Settings</h2><div class="form"><input id="companyName" placeholder="Company"><input id="companyPhone" placeholder="Phone"><input id="laborRate" type="number" placeholder="Labor rate"><input id="serviceCall" type="number" placeholder="Service call"><input id="taxRate" type="number" step=".01" placeholder="Tax %"><input id="backendUrl" placeholder="Backend URL optional"><button data-action="saveSettings">Save Settings</button><button data-action="exportData">Export Backup</button><button data-action="clearCache">Fix Home Screen / Clear Cache</button></div><pre id="settingsOut" class="output"></pre></section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
